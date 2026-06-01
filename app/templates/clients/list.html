@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Клиенты — FitX{% endblock %}
+{% block page_title %}Клиенты{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Клиенты</div>
+    <a href="{{ url_for('clients.add_client') }}" class="btn-sm-action">+ Добавить клиента</a>
+</div>
+
+<div class="card-panel">
+    <form method="GET" class="mb-4">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="search" class="form-control search-input"
+                   placeholder="Поиск по имени или телефону..."
+                   value="{{ search }}">
+            <button type="submit" class="btn btn-outline-secondary">Найти</button>
+            {% if search %}
+                <a href="{{ url_for('clients.list_clients') }}" class="btn btn-outline-danger">
+                    <i class="bi bi-x"></i>
+                </a>
+            {% endif %}
+        </div>
+    </form>
+
+    <table class="table table-dark align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Имя</th>
+                <th>Телефон</th>
+                <th>Email</th>
+                <th>Дата регистрации</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in clients %}
+            <tr>
+                <td style="color:var(--text-mid);">{{ c.id }}</td>
+                <td><strong>{{ c.full_name }}</strong></td>
+                <td style="color:var(--text-mid);">{{ c.phone }}</td>
+                <td style="color:var(--text-mid);">{{ c.email or '—' }}</td>
+                <td style="color:var(--text-mid);">{{ c.reg_date.strftime('%d.%m.%Y') }}</td>
+                <td>
+                    <a href="{{ url_for('clients.view_client', client_id=c.id) }}"
+                       class="btn btn-sm btn-outline-info me-1" title="Просмотр">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{{ url_for('clients.edit_client', client_id=c.id) }}"
+                       class="btn btn-sm btn-outline-warning me-1" title="Редактировать">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form method="POST" action="{{ url_for('clients.delete_client', client_id=c.id) }}"
+                          style="display:inline"
+                          onsubmit="return confirm('Удалить клиента {{ c.full_name }}?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center py-4" style="color:var(--text-muted);">
+                    {% if search %}Клиенты не найдены{% else %}Клиентов пока нет{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div style="color:var(--text-mid);font-size:0.78rem;margin-top:8px;">
+        Всего: {{ clients|length }} клиент(ов)
+    </div>
+</div>
+{% endblock %}

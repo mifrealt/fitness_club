@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Тренеры — FitX{% endblock %}
+{% block page_title %}Тренеры{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Тренеры</div>
+    <a href="{{ url_for('schedule.add_trainer') }}" class="btn-sm-action">+ Добавить тренера</a>
+</div>
+
+{% if trainers %}
+<div class="trainers-grid">
+    {% for t in trainers %}
+    <div class="trainer-card">
+        <div class="trainer-card-photo-wrap">
+            {% if t.photo %}
+            <img src="{{ url_for('static', filename='trainers/' + t.photo) }}"
+                 alt="{{ t.full_name }}" class="trainer-card-photo">
+            {% else %}
+            <img src="{{ url_for('static', filename='user_default.png') }}"
+                 alt="{{ t.full_name }}" class="trainer-card-photo">
+            {% endif %}
+        </div>
+        <div class="trainer-card-body">
+            <div class="trainer-card-name">{{ t.full_name }}</div>
+            {% if t.specialty %}
+            <div class="trainer-card-spec">{{ t.specialty }}</div>
+            {% endif %}
+            {% if t.phone %}
+            <div class="trainer-card-phone">
+                <i class="bi bi-telephone me-1"></i>{{ t.phone }}
+            </div>
+            {% endif %}
+            {% if t.lessons %}
+            <div style="margin-bottom:14px;">
+                <span class="trainer-card-badge">{{ t.lessons|length }} занятий</span>
+            </div>
+            {% endif %}
+            <form method="POST"
+                  action="{{ url_for('schedule.delete_trainer', trainer_id=t.id) }}"
+                  onsubmit="return confirm('Удалить тренера {{ t.full_name }}?')">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash me-1"></i>Удалить
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="card-panel" style="text-align:center;padding:48px;">
+    <i class="bi bi-person-badge" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:12px;"></i>
+    <div style="color:var(--text-mid);">Тренеров пока нет</div>
+</div>
+{% endif %}
+{% endblock %}

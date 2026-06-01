@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Виды абонементов — FitX{% endblock %}
+{% block page_title %}Виды абонементов{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Виды абонементов</div>
+    <a href="{{ url_for('subscriptions.add_type') }}" class="btn-sm-action">+ Добавить вид</a>
+</div>
+
+{% if types %}
+<div class="cards-grid">
+    {% for t in types %}
+    <div class="sub-type-card">
+        <div class="sub-type-name">{{ t.name }}</div>
+        <div class="sub-type-price">{{ t.price }} ₽</div>
+        <div class="sub-type-meta">
+            <span><i class="bi bi-clock me-1"></i>{{ t.duration_days }} дней</span>
+            <span>
+                <i class="bi bi-person-check me-1"></i>
+                {% if t.visits_limit %}{{ t.visits_limit }} посещений{% else %}Безлимит{% endif %}
+            </span>
+        </div>
+        {% if t.description %}
+        <p style="color:var(--text-mid);font-size:0.8rem;margin-top:10px;margin-bottom:12px;">
+            {{ t.description }}
+        </p>
+        {% else %}
+        <div style="margin-bottom:12px;"></div>
+        {% endif %}
+        <div style="display:flex;gap:8px;">
+            <a href="{{ url_for('subscriptions.edit_type', type_id=t.id) }}"
+               class="btn btn-outline-warning btn-sm">
+                <i class="bi bi-pencil me-1"></i>Изменить
+            </a>
+            <form method="POST"
+                  action="{{ url_for('subscriptions.delete_type', type_id=t.id) }}"
+                  onsubmit="return confirm('Удалить вид «{{ t.name }}»?')">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card-panel" style="text-align:center;padding:40px;">
+    <i class="bi bi-list-stars" style="font-size:2.5rem;color:var(--text-muted);display:block;margin-bottom:12px;"></i>
+    <div style="color:var(--text-mid);">Видов абонементов пока нет</div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}{{ client.full_name }} — FitX{% endblock %}
+{% block page_title %}Карточка клиента{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">{{ client.full_name }}</div>
+    <a href="{{ url_for('clients.list_clients') }}" class="btn-sm-action">← К списку</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card-panel" style="text-align:center; overflow:visible;">
+            <div class="client-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <h5 style="font-weight:700;margin-bottom:4px;">{{ client.full_name }}</h5>
+            <div style="color:var(--text-mid);font-size:0.78rem;margin-bottom:20px;">ID: {{ client.id }}</div>
+
+            <div class="client-info-row">
+                <i class="bi bi-telephone" style="color:var(--accent);flex-shrink:0;"></i>
+                {{ client.phone }}
+            </div>
+            {% if client.email %}
+            <div class="client-info-row">
+                <i class="bi bi-envelope" style="color:var(--accent);flex-shrink:0;"></i>
+                {{ client.email }}
+            </div>
+            {% endif %}
+            {% if client.birth_date %}
+            <div class="client-info-row">
+                <i class="bi bi-gift" style="color:var(--accent);flex-shrink:0;"></i>
+                {{ client.birth_date.strftime('%d.%m.%Y') }}
+            </div>
+            {% endif %}
+            <div class="client-info-row">
+                <i class="bi bi-calendar-check" style="color:var(--accent);flex-shrink:0;"></i>
+                Зарегистрирован {{ client.reg_date.strftime('%d.%m.%Y') }}
+            </div>
+
+            <!-- кнопки с паддингом сверху, overflow:visible чтобы трапеция не обрезалась -->
+            <div style="display:flex;gap:12px;margin-top:20px;padding:4px 2px;">
+                <a href="{{ url_for('clients.edit_client', client_id=client.id) }}"
+                   class="btn btn-outline-warning btn-sm" style="flex:1;min-width:0;">
+                    <i class="bi bi-pencil me-1"></i>Изменить
+                </a>
+                <a href="{{ url_for('subscriptions.assign_subscription') }}"
+                   class="btn btn-primary btn-sm" style="flex:1;min-width:0;">
+                    <i class="bi bi-plus me-1"></i>Абонемент
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-panel">
+            <div class="panel-header">
+                <span>Абонементы клиента</span>
+                <span style="color:var(--text-mid);">{{ subs|length }} шт.</span>
+            </div>
+            {% if subs %}
+            <table class="table table-dark mb-0">
+                <thead>
+                    <tr>
+                        <th>Тип</th>
+                        <th>Период</th>
+                        <th>Посещений</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in subs %}
+                    <tr>
+                        <td style="font-weight:600;">{{ s.sub_type.name }}</td>
+                        <td style="color:var(--text-mid);font-size:0.82rem;">
+                            {{ s.start_date.strftime('%d.%m.%Y') }} — {{ s.end_date.strftime('%d.%m.%Y') }}
+                        </td>
+                        <td>
+                            {% if s.sub_type.visits_limit %}
+                                <span style="color:var(--accent);">{{ s.visits_used }}</span>
+                                <span style="color:var(--text-mid);">/ {{ s.sub_type.visits_limit }}</span>
+                            {% else %}
+                                <span style="color:var(--text-mid);">∞ Безлимит</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if s.status == 'active' %}<span class="badge bg-success">Активен</span>
+                            {% elif s.status == 'frozen' %}<span class="badge bg-info">Заморожен</span>
+                            {% else %}<span class="badge bg-secondary">Истёк</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align:center;padding:32px 0;color:var(--text-muted);">
+                <i class="bi bi-card-checklist" style="font-size:2rem;display:block;margin-bottom:8px;"></i>
+                Абонементов пока нет
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

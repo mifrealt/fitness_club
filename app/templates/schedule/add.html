@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Добавить занятие — FitX{% endblock %}
+{% block page_title %}Добавить занятие{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Новое занятие</div>
+    <a href="{{ url_for('schedule.view_schedule') }}" class="btn-sm-action">← Назад</a>
+</div>
+
+<div class="card-panel" style="max-width:560px;">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Название занятия *</label>
+            <input type="text" name="lesson_name" class="dark-input" required
+                   placeholder="Йога, Силовая, Кроссфит...">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">День недели *</label>
+            <select name="day_of_week" class="dark-input" required>
+                {% for num, name in days.items() %}
+                <option value="{{ num }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">Начало *</label>
+                <input type="time" name="start_time" class="dark-input" required>
+            </div>
+            <div class="col">
+                <label class="form-label">Конец *</label>
+                <input type="time" name="end_time" class="dark-input" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Тренер</label>
+            <select name="trainer_id" class="dark-input">
+                <option value="">— Не выбран —</option>
+                {% for t in trainers %}
+                <option value="{{ t.id }}">{{ t.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Зал</label>
+            <select name="hall_id" class="dark-input">
+                <option value="">— Не выбран —</option>
+                {% for h in halls %}
+                <option value="{{ h.id }}">{{ h.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-4">
+            <label class="form-label">Макс. клиентов</label>
+            <input type="number" name="max_clients" class="dark-input" value="20" min="1">
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Добавить в расписание</button>
+            <a href="{{ url_for('schedule.view_schedule') }}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

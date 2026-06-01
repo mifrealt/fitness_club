@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Абонементы — FitX{% endblock %}
+{% block page_title %}Абонементы{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Абонементы</div>
+    <div style="display:flex;gap:8px;">
+        <a href="{{ url_for('subscriptions.assign_subscription') }}" class="btn-sm-action">+ Выдать</a>
+        <a href="{{ url_for('subscriptions.list_types') }}" class="btn-sm-action">Виды</a>
+    </div>
+</div>
+
+<div class="card-panel">
+    <table class="table table-dark align-middle">
+        <thead>
+            <tr>
+                <th>Клиент</th>
+                <th>Тип</th>
+                <th>Начало</th>
+                <th>Окончание</th>
+                <th>Посещений</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in subs %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('clients.view_client', client_id=s.client_id) }}"
+                       style="color:var(--text-main);text-decoration:none;font-weight:600;">
+                        {{ s.client.full_name }}
+                    </a>
+                </td>
+                <td style="color:var(--text-mid);">{{ s.sub_type.name }}</td>
+                <td style="color:var(--text-mid);font-size:0.82rem;">{{ s.start_date.strftime('%d.%m.%Y') }}</td>
+                <td style="font-size:0.82rem;">
+                    {{ s.end_date.strftime('%d.%m.%Y') }}
+                    {% if s.end_date < today and s.status == 'active' %}
+                        <span class="badge bg-danger ms-1">Истёк</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if s.sub_type.visits_limit %}
+                        <span style="color:var(--accent);">{{ s.visits_used }}</span>
+                        <span style="color:var(--text-mid);">/ {{ s.sub_type.visits_limit }}</span>
+                    {% else %}
+                        <span style="color:var(--text-mid);">∞</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if s.status == 'active' %}<span class="badge bg-success">Активен</span>
+                    {% elif s.status == 'frozen' %}<span class="badge bg-info">Заморожен</span>
+                    {% else %}<span class="badge bg-secondary">Истёк</span>{% endif %}
+                </td>
+                <td style="white-space:nowrap;">
+                    <form method="POST"
+                          action="{{ url_for('subscriptions.freeze_subscription', sub_id=s.id) }}"
+                          style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-info me-1"
+                                title="{% if s.status == 'frozen' %}Разморозить{% else %}Заморозить{% endif %}">
+                            <i class="bi bi-snow"></i>
+                        </button>
+                    </form>
+                    <form method="POST"
+                          action="{{ url_for('subscriptions.delete_subscription', sub_id=s.id) }}"
+                          style="display:inline;"
+                          onsubmit="return confirm('Удалить абонемент?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center py-4" style="color:var(--text-muted);">
+                    Абонементов пока нет
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

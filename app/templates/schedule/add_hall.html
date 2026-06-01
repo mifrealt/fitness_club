@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Добавить зал — FitX{% endblock %}
+{% block page_title %}Новый зал{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Новый зал</div>
+    <a href="{{ url_for('schedule.list_halls') }}" class="btn-sm-action">← Назад</a>
+</div>
+<div class="card-panel" style="max-width:500px;">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Название *</label>
+            <input type="text" name="name" class="dark-input" required
+                   placeholder="Тренажёрный зал, Зал йоги...">
+        </div>
+        <div class="mb-4">
+            <label class="form-label">Вместимость (чел.)</label>
+            <input type="number" name="capacity" class="dark-input" min="1" placeholder="20">
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a href="{{ url_for('schedule.list_halls') }}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

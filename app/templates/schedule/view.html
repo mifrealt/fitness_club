@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Расписание — FitX{% endblock %}
+{% block page_title %}Расписание занятий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Расписание</div>
+    <a href="{{ url_for('schedule.add_lesson') }}" class="btn-sm-action">+ Добавить занятие</a>
+</div>
+
+{% set total = namespace(count=0) %}
+{% for day_name, lessons in schedule_by_day.items() %}
+    {% set total.count = total.count + lessons|length %}
+{% endfor %}
+
+{% if total.count == 0 %}
+<div class="card-panel" style="text-align:center;padding:48px;">
+    <i class="bi bi-calendar3" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:12px;"></i>
+    <div style="color:var(--text-mid);">Расписание пока пустое</div>
+</div>
+{% else %}
+    {% for day_name, lessons in schedule_by_day.items() %}
+        {% if lessons %}
+        <div class="card-panel mb-3">
+            <div class="panel-header">
+                <span>{{ day_name }}</span>
+                <span class="badge bg-secondary">{{ lessons|length }}</span>
+            </div>
+            <div class="cards-grid">
+                {% for l in lessons %}
+                <div class="lesson-card">
+                    <div class="lesson-time">
+                        {{ l.start_time.strftime('%H:%M') }} — {{ l.end_time.strftime('%H:%M') }}
+                    </div>
+                    <div class="lesson-name">{{ l.lesson_name }}</div>
+                    <div class="lesson-meta">
+                        {% if l.trainer %}
+                        <span><i class="bi bi-person-badge me-1"></i>{{ l.trainer.full_name }}</span>
+                        {% endif %}
+                        {% if l.hall %}
+                        <span><i class="bi bi-door-open me-1"></i>{{ l.hall.name }}</span>
+                        {% endif %}
+                        <span><i class="bi bi-people me-1"></i>до {{ l.max_clients }} чел.</span>
+                    </div>
+                    <form method="POST"
+                          action="{{ url_for('schedule.delete_lesson', lesson_id=l.id) }}"
+                          style="margin-top:10px;"
+                          onsubmit="return confirm('Удалить занятие «{{ l.lesson_name }}»?')">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash me-1"></i>Удалить
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% endblock %}

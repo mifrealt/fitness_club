@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Редактировать клиента — FitX{% endblock %}
+{% block page_title %}Редактировать клиента{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Редактирование: {{ client.full_name }}</div>
+    <a href="{{ url_for('clients.view_client', client_id=client.id) }}" class="btn-sm-action">← Назад</a>
+</div>
+
+<div class="card-panel" style="max-width:580px;">
+    <form method="POST" id="editClientForm">
+        <div class="mb-3">
+            <label class="form-label">ФИО *</label>
+            <input type="text" name="full_name" id="full_name"
+                   class="dark-input" required
+                   value="{{ client.full_name }}"
+                   pattern="[А-ЯЁа-яёA-Za-z\s\-]+"
+                   title="Только буквы, пробелы и дефис">
+            <div id="nameError" style="color:#ef5350;font-size:0.78rem;margin-top:4px;display:none;">
+                ФИО должно содержать только буквы
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Телефон *</label>
+            <input type="text" name="phone" class="dark-input" required
+                   value="{{ client.phone }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="dark-input"
+                   value="{{ client.email or '' }}">
+        </div>
+        <div class="mb-4">
+            <label class="form-label">Дата рождения</label>
+            <input type="date" name="birth_date" class="dark-input"
+                   value="{{ client.birth_date.isoformat() if client.birth_date else '' }}">
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a href="{{ url_for('clients.view_client', client_id=client.id) }}"
+               class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById('full_name').addEventListener('input', function() {
+    var val = this.value;
+    var onlyLetters = /^[А-ЯЁа-яёA-Za-z\s\-]+$/.test(val);
+    var errBlock = document.getElementById('nameError');
+    if (val.length > 0 && !onlyLetters) {
+        this.style.borderColor = '#e53935';
+        errBlock.style.display = 'block';
+    } else {
+        this.style.borderColor = '';
+        errBlock.style.display = 'none';
+    }
+});
+
+document.getElementById('editClientForm').addEventListener('submit', function(e) {
+    var val = document.getElementById('full_name').value;
+    if (!/^[А-ЯЁа-яёA-Za-z\s\-]+$/.test(val)) {
+        e.preventDefault();
+        document.getElementById('nameError').style.display = 'block';
+    }
+});
+</script>
+{% endblock %}

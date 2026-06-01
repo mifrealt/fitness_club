@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Редактировать вид абонемента — FitX{% endblock %}
+{% block page_title %}Редактировать вид абонемента{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">{{ t.name }}</div>
+    <a href="{{ url_for('subscriptions.list_types') }}" class="btn-sm-action">← Назад</a>
+</div>
+<div class="card-panel" style="max-width:560px;">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Название *</label>
+            <input type="text" name="name" class="dark-input" required value="{{ t.name }}">
+        </div>
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">Срок действия (дней) *</label>
+                <input type="number" name="duration_days" class="dark-input"
+                       required min="1" value="{{ t.duration_days }}">
+            </div>
+            <div class="col">
+                <label class="form-label">Лимит посещений</label>
+                <input type="number" name="visits_limit" class="dark-input"
+                       min="1" value="{{ t.visits_limit or '' }}"
+                       placeholder="Пусто = безлимит">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Цена (₽) *</label>
+            <input type="number" name="price" class="dark-input"
+                   required min="0" step="0.01" value="{{ t.price }}">
+        </div>
+        <div class="mb-4">
+            <label class="form-label">Описание</label>
+            <textarea name="description" class="dark-input" rows="2">{{ t.description or '' }}</textarea>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a href="{{ url_for('subscriptions.list_types') }}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

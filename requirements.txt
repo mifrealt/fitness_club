@@ -1,0 +1,9 @@
+# Список зависимостей Python.
+# Установка: pip install -r requirements.txt
+# В Docker это делается автоматически.
+
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+psycopg2-binary==2.9.9
+Werkzeug==3.0.1

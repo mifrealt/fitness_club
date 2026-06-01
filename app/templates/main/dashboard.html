@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}FitX — Главная{% endblock %}
+{% block page_title %}Главная панель{% endblock %}
+
+{% block content %}
+
+<!-- Заголовок секции -->
+<div class="page-header">
+    <div class="page-header-title">Обзор системы</div>
+    <span style="font-size:0.75rem;color:var(--text-mid);">Сегодня {{ now.strftime('%d.%m.%Y') if now else '' }}</span>
+</div>
+
+<!-- Карточки статистики -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-label">Клиентов</div>
+            <div class="stat-value">{{ total_clients }}</div>
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-label">Активных абонементов</div>
+            <div class="stat-value">{{ active_subs }}</div>
+            <div class="stat-icon"><i class="bi bi-card-checklist"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card orange">
+            <div class="stat-label">Занятий в расписании</div>
+            <div class="stat-value">{{ total_lessons }}</div>
+            <div class="stat-icon"><i class="bi bi-calendar3"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-label">Тренеров</div>
+            <div class="stat-value">{{ total_trainers }}</div>
+            <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Последние клиенты -->
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div class="panel-header">
+                <span>Последние клиенты</span>
+                <a href="{{ url_for('clients.add_client') }}" class="btn-sm-action">
+                    + Добавить
+                </a>
+            </div>
+            <table class="table table-dark mb-0">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Телефон</th>
+                        <th>Дата</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in recent_clients %}
+                    <tr>
+                        <td style="font-weight:600;">{{ c.full_name }}</td>
+                        <td style="color:var(--text-mid);">{{ c.phone }}</td>
+                        <td style="color:var(--text-mid);">{{ c.reg_date.strftime('%d.%m.%Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('clients.view_client', client_id=c.id) }}" class="icon-link">
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center py-4" style="color:var(--text-muted);">Клиентов пока нет</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Абонементы, истекающие скоро -->
+    <div class="col-lg-5">
+        <div class="card-panel">
+            <div class="panel-header">
+                <span>Истекают через 7 дней</span>
+                <span class="badge bg-warning">{{ expiring_soon|length }}</span>
+            </div>
+            {% if expiring_soon %}
+                {% for s in expiring_soon %}
+                <div class="expiry-item">
+                    <div class="expiry-name">{{ s.client.full_name }}</div>
+                    <div class="expiry-meta">
+                        {{ s.sub_type.name }} — до <strong>{{ s.end_date.strftime('%d.%m.%Y') }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:var(--text-muted);text-align:center;padding:20px 0;font-size:0.84rem;">
+                    Нет истекающих абонементов
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

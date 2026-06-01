@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Выдать абонемент — FitX{% endblock %}
+{% block page_title %}Выдать абонемент{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-title">Выдача абонемента</div>
+    <a href="{{ url_for('subscriptions.list_subscriptions') }}" class="btn-sm-action">← Назад</a>
+</div>
+
+<div class="card-panel" style="max-width:560px;">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Клиент *</label>
+            <select name="client_id" class="dark-input" required>
+                <option value="">— Выберите клиента —</option>
+                {% for c in clients %}
+                <option value="{{ c.id }}">{{ c.full_name }} ({{ c.phone }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Вид абонемента *</label>
+            <select name="type_id" class="dark-input" required id="typeSelect">
+                <option value="">— Выберите вид —</option>
+                {% for t in types %}
+                <option value="{{ t.id }}"
+                        data-days="{{ t.duration_days }}"
+                        data-price="{{ t.price }}">
+                    {{ t.name }} — {{ t.price }} ₽ ({{ t.duration_days }} дн.)
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Дата начала *</label>
+            <input type="date" name="start_date" class="dark-input" required value="{{ today }}">
+        </div>
+
+        <!-- Блок с деталями выбранного абонемента, скрыт по умолчанию -->
+        <div id="typeInfo" style="
+            display:none;
+            background:var(--accent-dim);
+            border:1px solid rgba(170,238,34,0.2);
+            border-radius:8px;
+            padding:12px 16px;
+            margin-bottom:20px;
+            font-size:0.84rem;
+            color:var(--text-main);
+        ">
+            Срок: <strong id="infoDays" style="color:var(--accent);"></strong> дней &nbsp;|&nbsp;
+            Стоимость: <strong id="infoPrice" style="color:var(--accent);"></strong> ₽
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Выдать абонемент</button>
+            <a href="{{ url_for('subscriptions.list_subscriptions') }}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// При выборе вида абонемента — показываем его детали.
+document.getElementById('typeSelect').addEventListener('change', function() {
+    var opt = this.options[this.selectedIndex];
+    var info = document.getElementById('typeInfo');
+    if (opt.value) {
+        document.getElementById('infoDays').textContent = opt.dataset.days;
+        document.getElementById('infoPrice').textContent = opt.dataset.price;
+        info.style.display = 'block';
+    } else {
+        info.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

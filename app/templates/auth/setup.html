@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Первоначальная настройка</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #0f1a2e; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .setup-box { background: #1a2a45; border-radius: 16px; padding: 40px; width: 100%; max-width: 420px; border: 1px solid #2a3d5f; }
+        .setup-title { color: #fff; font-size: 1.3rem; font-weight: 600; margin-bottom: 6px; }
+        .setup-sub { color: #7a94b8; font-size: 0.875rem; margin-bottom: 24px; }
+        .form-label { color: #a0b8d8; font-size: 0.875rem; }
+        .form-control { background: #0f1a2e; border: 1px solid #2a3d5f; color: #fff; border-radius: 8px; }
+        .form-control:focus { background: #0f1a2e; border-color: #4da8ff; color: #fff; box-shadow: 0 0 0 3px rgba(77,168,255,0.15); }
+        .btn-setup { background: #28a745; border: none; color: #fff; font-weight: 600; border-radius: 8px; padding: 10px; width: 100%; }
+        .badge-first { background: #4da8ff22; color: #4da8ff; border: 1px solid #4da8ff44; border-radius: 6px; padding: 4px 10px; font-size: 0.8rem; display: inline-block; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+<div class="setup-box">
+    <div class="badge-first">⚙️ Первый запуск</div>
+    <div class="setup-title">Создание администратора</div>
+    <div class="setup-sub">Заполните данные для входа в систему. Эта страница доступна только один раз.</div>
+
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Полное имя</label>
+            <input type="text" name="full_name" class="form-control" placeholder="Иванов Иван Иванович" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Логин</label>
+            <input type="text" name="login" class="form-control" placeholder="admin" required>
+        </div>
+        <div class="mb-4">
+            <label class="form-label">Пароль</label>
+            <input type="password" name="password" class="form-control" placeholder="Минимум 6 символов" required>
+        </div>
+        <button type="submit" class="btn-setup">Создать и войти</button>
+    </form>
+</div>
+</body>
+</html>
